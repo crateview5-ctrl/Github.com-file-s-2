@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BrightSteps - Combined voices test (A, B, C)</title>
+<style>
+  body{font-family:Arial,sans-serif;background:#1c2e4f;color:#fff;margin:0;padding:18px;text-align:center}
+  h1{font-size:20px;margin:6px 0 4px}
+  p{font-size:14px;opacity:.85;margin:4px 0 16px}
+  .row{background:#27406b;border-radius:14px;padding:14px;margin:12px 0}
+  .big{font-size:34px;font-weight:800;margin-bottom:8px}
+  button{font-size:16px;font-weight:700;border:0;border-radius:12px;padding:12px 14px;margin:4px;color:#fff;background:#3d7bd9}
+  button.main{background:#2e9e5b;font-size:18px;padding:14px 20px}
+  #note{font-size:13px;min-height:18px;color:#ffd66b}
+</style>
+</head>
+<body>
+<h1>Combined voices test</h1>
+<p>Diana says the intro, then Adrian says the sound. Tap a button.</p>
+<div id="rows"></div>
+<div id="note"></div>
+<script>
+// TEST PAGE ONLY. Nothing here is used by the app. It plays the existing recordings:
+// Diana's intro file (audio/diana/intro) and a short piece of Adrian's EXISTING file
+// (start/end seconds below), so no audio is regenerated or changed.
+const D = t => "audio/diana/intro/ElevenLabs_2026-11-29T" + t + "_mw_princess_The Graceful Royal Heir_gen_s50_sim75_v4.mp3";
+const LETTERS = {
+  A: { diana: D("20_08_08"), adrian: "audio/adrian/quiz/adrian_A_quiz.mp3",   s: 2.12, e: 2.54 },
+  B: { diana: D("20_08_53"), adrian: "audio/adrian/sounds/adrian_B_sound.mp3", s: 1.71, e: 2.25 },
+  C: { diana: D("20_09_18"), adrian: "audio/adrian/sounds/adrian_C_sound.mp3", s: 2.20, e: 2.62 }
+};
+const GAP_MS = 120;
+let token = 0;
+const note = t => { document.getElementById("note").textContent = t || ""; };
+
+function playWhole(src, done, my) {
+  const a = new Audio(encodeURI(src));
+  a.onended = () => { if (my === token && done) done(); };
+  a.onerror = () => note("Could not load: " + src);
+  a.play().catch(e => note("Play blocked: " + e.name));
+}
+function playPart(src, s, e, done, my) {
+  const a = new Audio(encodeURI(src));
+  let started = false;
+  const stopAt = () => {
+    const t = setInterval(() => {
+      if (my !== token) { clearInterval(t); a.pause(); return; }
+      if (a.currentTime >= e || a.ended) { clearInterval(t); a.pause(); if (done) done(); }
+    }, 15);
+  };
+  a.addEventListener("loadedmetadata", () => {
+    a.currentTime = s;
+    a.play().then(() => { if (!started) { started = true; stopAt(); } }).catch(x => note("Play blocked: " + x.name));
+  });
+  a.onerror = () => note("Could not load: " + src);
+}
+function go(L, mode) {
+  token++; const my = token; note("");
+  const x = LETTERS[L];
+  if (mode === "diana") return playWhole(x.diana, null, my);
+  if (mode === "adrian") return playPart(x.adrian, x.s, x.e, null, my);
+  playWhole(x.diana, () => setTimeout(() => { if (my === token) playPart(x.adrian, x.s, x.e, null, my); }, GAP_MS), my);
+}
+const rows = document.getElementById("rows");
+Object.keys(LETTERS).forEach(L => {
+  const d = document.createElement("div"); d.className = "row";
+  d.innerHTML = '<div class="big">' + L + '</div>' +
+    '<button class="main" data-l="' + L + '" data-m="both">Diana + Adrian</button><br>' +
+    '<button data-l="' + L + '" data-m="diana">Diana only</button>' +
+    '<button data-l="' + L + '" data-m="adrian">Adrian only</button>';
+  rows.appendChild(d);
+});
+rows.addEventListener("click", ev => { const b = ev.target.closest("button"); if (b) go(b.dataset.l, b.dataset.m); });
+</script>
+</body>
+</html>
