@@ -1,7 +1,9 @@
-// Diana + Adrian combined letter sounds (Alphabet Sounds lesson).
-// When Ms. Diana is the teacher: Diana says "K says..." (audio/diana/intro), and right after
-// her, Adrian says just the sound, cut by start/end seconds from his EXISTING recording.
-// Adrian as teacher, the names, the quiz and every other lesson stay exactly as they are.
+// Diana + Adrian combined voices for the Alphabet Sounds lesson and its quiz.
+// When Ms. Diana is the teacher:
+//   - Sounds: Diana says "K says..." (audio/diana/intro), then Adrian says just the sound.
+//   - Quiz:   Diana asks "Which letter makes this sound?" (audio/diana/quiz), then Adrian says the sound.
+// Adrian's sound is cut by start/end seconds from his EXISTING recordings (nothing regenerated).
+// Adrian as teacher, the names and every other lesson stay exactly as they are.
 (function () {
   if (typeof Snd === "undefined") return;
   const enc = typeof safeSrc === "function" ? safeSrc : encodeURI;
@@ -16,6 +18,8 @@
     S: f("20_23_50"), T: f("20_24_09"), U: f("20_25_07"), V: f("20_29_48"), W: f("20_30_39"), X: f("20_31_46"),
     Y: f("20_32_06"), Z: f("20_32_51")
   };
+  // Diana's one quiz question clip (same for every letter).
+  const QUIZ_Q = "audio/diana/quiz/ElevenLabs_2026-11-29T21_55_42" + V;
   // Adrian's pure sound: [which existing folder, start second, end second]
   const ADRIAN = {
     A: ["quiz", 2.12, 2.54], B: ["sounds", 1.71, 2.25], C: ["sounds", 2.21, 2.62], D: ["sounds", 2.46, 2.96],
@@ -26,9 +30,18 @@
     U: ["sounds", 2.86, 3.36], V: ["sounds", 2.51, 3.27], W: ["sounds", 2.61, 3.07], X: ["sounds", 2.91, 3.43],
     Y: ["sounds", 2.52, 3.04], Z: ["sounds", 2.9, 3.6]
   };
-  const GAP_MS = 100;
+  const GAP_MS = 100;          // pause between Diana and Adrian
+  const QUIZ_REPEATS = 2;      // how many times Adrian says the sound in the quiz
+  const QUIZ_REPEAT_GAP_MS = 900;
   let ctx = null;
   const buffers = {};
+  // Any Snd.stop() (leaving the screen, tapping something else) cancels a half-finished chain.
+  let session = 0;
+  const origStop = Snd.stop;
+  Snd.stop = function () { session++; return origStop.apply(Snd, arguments); };
+  const stamp = () => ({ my: Snd.tok, sess: session });
+  const alive = t => t.my === Snd.tok && t.sess === session;
+
   const getCtx = () => {
     try {
       if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (C) ctx = new C(); }
@@ -46,22 +59,26 @@
     }
     return buffers[url];
   };
-  const playPart = (L, my, fallbackText) => {
+  // Plays Adrian's pure sound for letter L; done() runs when it has finished.
+  const playPart = (L, t, fallbackText, done) => {
     const [, s, e] = ADRIAN[L];
     load(adrianUrl(L)).then(buf => {
-      if (my !== Snd.tok) return;
+      if (!alive(t)) return;
       const c = ctx, dur = e - s, t0 = c.currentTime + 0.02;
       const src = c.createBufferSource(), g = c.createGain();
+      let cancelled = false;
       src.buffer = buf;
       g.gain.setValueAtTime(0, t0);
       g.gain.linearRampToValueAtTime(1, t0 + 0.006);
       g.gain.setValueAtTime(1, t0 + dur - 0.03);
       g.gain.linearRampToValueAtTime(0, t0 + dur);
       src.connect(g); g.connect(c.destination);
-      Snd.cur = { pause() { try { src.stop(); } catch (x) {} } };
+      Snd.cur = { pause() { cancelled = true; try { src.stop(); } catch (x) {} } };
+      src.onended = () => { if (!cancelled && alive(t) && done) done(); };
       src.start(t0, s, dur);
-    }).catch(() => { if (my === Snd.tok) Snd.speak(fallbackText, 0.7); });
+    }).catch(() => { if (alive(t)) Snd.speak(fallbackText, 0.7, done); });
   };
+
   const adrianSound = Snd.sound;
   Snd.sound = function (x) {
     try {
@@ -70,12 +87,35 @@
       if (isDiana && INTRO[L] && ADRIAN[L] && getCtx()) {
         load(adrianUrl(L)).catch(() => {});
         Snd.play(INTRO[L], L + " says", () => {
-          const my = Snd.tok;
-          setTimeout(() => { if (my === Snd.tok) playPart(L, my, x.soundSay); }, GAP_MS);
+          const t = stamp();
+          setTimeout(() => { if (alive(t)) playPart(L, t, x.soundSay); }, GAP_MS);
         });
         return;
       }
     } catch (e) {}
     adrianSound.call(Snd, x);
+  };
+
+  const adrianQuiz = Snd.quiz;
+  Snd.quiz = function (x) {
+    try {
+      const L = String(x && x.U).toUpperCase();
+      const isDiana = typeof Teacher !== "undefined" && Teacher.current() === "diana";
+      if (isDiana && ADRIAN[L] && getCtx()) {
+        load(adrianUrl(L)).catch(() => {});
+        Snd.play(QUIZ_Q, "Which letter makes this sound?", () => {
+          const t = stamp();
+          let n = 0;
+          const next = () => {
+            if (!alive(t) || n >= QUIZ_REPEATS) return;
+            n++;
+            playPart(L, t, x.soundSay, () => setTimeout(next, QUIZ_REPEAT_GAP_MS));
+          };
+          setTimeout(next, GAP_MS);
+        });
+        return;
+      }
+    } catch (e) {}
+    adrianQuiz.call(Snd, x);
   };
 })();
