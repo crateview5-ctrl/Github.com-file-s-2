@@ -112,7 +112,7 @@ const App = (() => {
   // that still say go("path") land on the right list.
   const BACK = { teacher: "home", english: "teacher", sounds: "english", writing: "english", lesson: "sounds", write: "writing", complete: "sounds" };
   // These four screens are the final design; they bring their own app bar.
-  const DESIGN = ["home", "teacher", "sounds", "complete"];
+  const DESIGN = ["home", "teacher", "sounds", "writing", "complete"];
 
   function go(name) {
     if (name === "path") {
@@ -122,7 +122,6 @@ const App = (() => {
     screen = name;
     const design = DESIGN.includes(name);
     document.body.classList.toggle("design", design);
-    document.body.classList.toggle("writing-v1", name === "writing");
     document.documentElement.classList.toggle("white", name === "sounds" || name === "complete");
     $("#back").hidden = design || name === "splash";
     $("#progress").hidden = !(name === "lesson" || name === "write");
@@ -385,24 +384,94 @@ const App = (() => {
     } catch (e) {}
   }
 
-  // Window 3b: Writing levels. A level opens after the matching Sounds level
-  // and the writing level before it.
-  function writing() {
-    setTitle("Alphabet Writing");
-    let html = `<div class="writing-v1"><div class="w-banner">Choose a level</div>`;
-    let more = false;
-    LESSONS.forEach((l, k) => {
-      if (!Writing.ready(l)) { more = true; return; }
-      const soundsDone = isDone(l.id);
-      const prevOk = k === 0 || isWDone(LESSONS[k - 1].id);
-      html += (soundsDone && prevOk)
-        ? `<button class="wlevel wv" data-k="${k}"><b>${isWDone(l.id) ? "✅" : "✏️"}</b><span>Writing ${k + 1}: ${l.title}<small>Find the letters, then write them</small></span></button>`
-        : `<button class="wlevel locked" disabled><b>🔒</b><span>Writing ${k + 1}: ${l.title}<small>${soundsDone ? "Finish the writing level before this one" : "Finish the Sounds level first"}</small></span></button>`;
+  // Window 3b: Writing levels, as a path like the English levels screen.
+  // A level opens after the matching Sounds level and the writing level before it.
+  // The path is sized for 6 writing levels; if more are added later, extend
+  // WPOS / WTRACK / WSEGS below the same way the levels path grows.
+  const WPOS = [[50, 70], [75, 170], [25, 170], [50, 270], [75, 370], [25, 370]];
+  const WTRACK = "M158 70 H237 A50 50 0 0 1 237 170 H79 A50 50 0 0 0 79 270 H237 A50 50 0 0 1 237 370 H79";
+  const WSEGS = [["s-g", "M158 70 H237 A50 50 0 0 1 237 170"], ["s-b", "M237 170 H79"], ["s-i", "M79 170 A50 50 0 0 0 79 270 H158"], ["s-v", "M158 270 H237 A50 50 0 0 1 237 370"], ["s-p", "M237 370 H79"]];
+
+  function wpathHTML(wLessons, doneArr, cur) {
+    const seg = WSEGS.map((s, i) => `<path class="seg ${doneArr[i] ? "on " : ""}${s[0]}" d="${s[1]}"/>`).join("");
+    let nodes = "";
+    wLessons.slice(0, 6).forEach(({ l, k }, i) => {
+      const n = i + 1;
+      const state = doneArr[i] ? "done" : (i === cur ? "current" : "locked");
+      const letters = l.letters.map(x => x.U).join("");
+      const spaced = l.letters.map(x => x.U).join(" ");
+      const label = state === "done" ? "Level · Finished" : state === "current" ? "Level · Tap to start" : "Level · Locked";
+      const lockedWhy = isDone(l.id) ? "finish Writing Level " + (n - 1) + " to open it" : "finish the Sounds level first";
+      const aria = "Writing Level " + n + " — letters " + spaced + ", " + (state === "done" ? "finished" : state === "current" ? "your current level — tap to start it" : "locked — " + lockedWhy);
+      const badge = state === "done" ? TICK_SVG : state === "locked" ? LOCK_SVG : "";
+      // One gold star per finished Writing level (that is the Writing reward);
+      // the other two stars stay faded so the row matches the levels screen.
+      const stars3 = [0, 1, 2].map(j => `<svg width="15" height="15" viewBox="0 0 24 24"><path d="${STAR_D}" style="fill:${state === "done" && j === 0 ? "#ffc82e" : "#cfdff2"}"/></svg>`).join("");
+      nodes += `
+      <div class="lvl st-${state}${state === "done" ? " done-c" + n : ""}" style="left:${WPOS[i][0]}%;top:${WPOS[i][1]}px">
+        ${i === 0 && state === "done" ? BURST : ""}
+        <button class="lvl-node" type="button" data-lvl="${k}" ${state === "locked" ? "disabled" : ""} aria-label="${aria}">
+          ${state === "current" ? '<span class="here" aria-hidden="true">You are here</span>' : ""}
+          <span class="lvl-sign sg-abc">${letters}</span>
+          <span class="lvl-badge" aria-hidden="true">${badge}</span>
+        </button>
+        <div class="lvl-label">
+          <span class="lt">${n}</span>
+          <span class="ls">${label}</span>
+          <span class="lstar" aria-label="${state === "done" ? "1 star earned" : "No stars yet"}">${stars3}</span>
+        </div>
+      </div>`;
     });
-    if (more) html += `<button class="wlevel locked" disabled><b>✏️</b><span>More letters<small>Coming soon</small></span></button>`;
-    html += `</div>`;
-    $("#view").innerHTML = html;
-    document.querySelectorAll(".wv").forEach(b => b.onclick = () => openWriting(LESSONS[b.dataset.k]));
+    return `<div class="path2-wrap" style="height:480px">
+      <svg class="path2-svg" viewBox="0 0 316 480" preserveAspectRatio="none" aria-hidden="true">
+        <path class="track" d="${WTRACK}"/>${seg}
+      </svg>${nodes}
+    </div>`;
+  }
+
+  function writing() {
+    const wLessons = LESSONS.map((l, k) => ({ l, k })).filter(({ l }) => Writing.ready(l));
+    const n = wLessons.length;
+    const doneArr = wLessons.map(({ l }) => isWDone(l.id));
+    const openArr = wLessons.map(({ l, k }) => isDone(l.id) && (k === 0 || isWDone(LESSONS[k - 1].id)));
+    const doneCount = doneArr.filter(Boolean).length;
+    const cur = openArr.findIndex((open, i) => open && !doneArr[i]);
+    const next = doneArr.indexOf(false);
+    const all = doneCount === n;
+    setTitle("Alphabet Writing");
+    const prog = all ? "<b>All " + n + " levels done</b> · " + n + " stars earned"
+      : "<b>Writing Level " + (next + 1) + " of " + n + "</b> · " + doneCount + (doneCount === 1 ? " level done" : " levels done");
+    const tryText = all ? "" : (cur === -1 ? " Finish the matching Sounds level to open the next Writing level." : " Tap Writing Level " + (cur + 1) + " to try it.");
+    $("#view").innerHTML = `
+    <div class="phone" id="phone-writing">
+      <div class="screen white">
+        <div class="appbar">
+          <button class="backbtn" id="btn-back-w" type="button" aria-label="Back">${BACK_SVG}</button>
+          <span class="ttl">Alphabet Writing</span>
+          <span class="stars" aria-label="Stars earned">${starIcon(16, "#ffc82e")}<span id="w-stars-num">${stars}</span></span>
+        </div>
+        <div class="appbody">
+          <div class="lv-intro">
+            <h3>Your Writing levels</h3>
+            <p>Alphabet Writing has <b>${n} levels</b>. Finish a level and the path turns the next <b>rainbow</b> colour — green, blue, indigo, violet, pink.${tryText}</p>
+          </div>
+          ${wpathHTML(wLessons, doneArr, cur)}
+          <div class="success${all ? " show" : ""}" id="w-finish" role="status">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="flex:none;margin-top:1px"><circle cx="12" cy="12" r="10" fill="#166b45"/><path d="M8 12.5l2.6 2.6L16 9.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <p>Path complete! You finished all ${n} Writing levels — the whole path is a rainbow now.</p>
+          </div>
+          <div class="progress">
+            <div class="row">
+              ${starIcon(18, "#ffc82e").replace("<svg ", '<svg style="flex:none" ')}
+              <span>${prog}</span>
+            </div>
+            <div class="bar" role="progressbar" aria-valuenow="${doneCount}" aria-valuemin="0" aria-valuemax="${n}" aria-label="${doneCount} of ${n} levels done"><div class="fill" style="width:${(doneCount * 100 / n).toFixed(1)}%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+    $("#btn-back-w").onclick = () => go(BACK.writing);
+    document.querySelectorAll("#phone-writing .lvl-node:not(:disabled)").forEach(b => b.onclick = () => openWriting(LESSONS[b.dataset.lvl]));
   }
 
   function setTitle(t) { $("#title").textContent = t; }
