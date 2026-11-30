@@ -1,0 +1,44 @@
+/* BrightSteps - lesson screen 1 ("This is the letter A") in the final soft 3D design.
+   Only applies while a card with the class "l3d" is on screen (body:has(.l3d)),
+   so every other screen keeps its current look. */
+
+body:has(.l3d){background:linear-gradient(180deg,#F0F7FF 0%,#EAF3FD 50%,#DFEEFC 100%) fixed}
+
+/* Header: navy gradient, round back button, star pill */
+body:has(.l3d) #bar{background:linear-gradient(180deg,#1D4470 0%,#173A5E 50%,#143354 100%)}
+body:has(.l3d) #bar h1{font:700 17px "Baloo 2","Nunito",system-ui,sans-serif}
+body:has(.l3d) #stars{background:rgba(255,255,255,.14);font:800 15px "Nunito",system-ui,sans-serif}
+
+/* Progress bar: 12px, white track, green fill, gold ball at the end (14% at the first screen) */
+body:has(.l3d) #progress{height:12px;background:#fff;position:relative}
+body:has(.l3d) #fill{position:relative;min-width:14%;background:linear-gradient(180deg,#3FC86B 0%,#2FB457 100%);border-radius:0 6px 6px 0}
+body:has(.l3d) #fill::after{content:"";position:absolute;right:-9px;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFE58A 0%,#FFC93C 60%,#E9A912 100%);box-shadow:0 2px 0 #D99400,0 3px 6px rgba(23,58,94,.25);z-index:2}
+
+/* White card */
+.l3d{border-radius:28px;border:1.5px solid #DCEBF8;box-shadow:0 3px 0 #CFE2F2,0 12px 28px rgba(23,58,94,.10);padding:22px 18px 24px}
+.l3d .q{font:700 20px/1.2 "Baloo 2","Nunito",system-ui,sans-serif;color:#173A5E;margin:2px 0 16px}
+
+/* Letter tile: gradient, chunky bottom edge, gloss, deep letter shadow */
+.tile3d{position:relative;display:flex;justify-content:center;align-items:baseline;gap:22px;border-radius:26px;padding:22px 12px 14px;margin:4px 0 24px;color:#fff;font:800 82px/1 "Baloo 2","Nunito",system-ui,sans-serif;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--c) 76%,#fff) 0%,var(--c) 100%);
+  box-shadow:0 8px 0 var(--e),0 16px 24px color-mix(in srgb,var(--c) 35%,transparent)}
+.tile3d::before{content:"";position:absolute;left:14px;right:14px;top:8px;height:38%;border-radius:20px 20px 44px 44px;background:linear-gradient(180deg,rgba(255,255,255,.40) 0%,rgba(255,255,255,0) 100%);pointer-events:none}
+.tile3d span{position:relative;text-shadow:0 5px 0 rgba(0,0,0,.20)}
+.tile3d.bounce{animation:tile3dbounce .5s cubic-bezier(.34,1.56,.5,1)}
+@keyframes tile3dbounce{0%{transform:translateY(0) scale(1)}35%{transform:translateY(-10px) scale(1.04)}100%{transform:translateY(0) scale(1)}}
+
+/* Buttons: 19px radius, gradient, 6px bottom edge, press down 5px on tap */
+.b3d{display:block;width:100%;min-height:60px;margin:0 0 16px;padding:10px 12px;border:0;border-radius:19px;color:#fff;text-align:center;
+  font:900 17px/1.2 "Nunito",system-ui,sans-serif;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--c) 82%,#fff) 0%,var(--c) 100%);
+  box-shadow:0 6px 0 var(--e);transition:transform .08s ease,box-shadow .08s ease;touch-action:manipulation}
+.b3d:active{transform:translateY(5px);box-shadow:0 1px 0 var(--e)}
+.b3d small{display:block;margin-top:2px;font:700 14px/1.2 "Nunito",system-ui,sans-serif;opacity:.96}
+.b3d .abc{display:inline-block;margin-right:7px;padding:1px 6px;border-radius:6px;background:rgba(255,255,255,.92);color:#2B8BD8;font:900 11px/1.4 "Nunito",system-ui,sans-serif;vertical-align:1px}
+.b3d.playing{filter:brightness(1.1);animation:b3dplay .7s ease-in-out infinite alternate}
+@keyframes b3dplay{from{transform:translateY(0)}to{transform:translateY(2px)}}
+.l3d .b3d:last-child{margin-bottom:0}
+
+@media (prefers-reduced-motion: reduce){
+  .tile3d.bounce,.b3d.playing{animation:none}
+}
