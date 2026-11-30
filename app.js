@@ -122,6 +122,7 @@ const App = (() => {
     screen = name;
     const design = DESIGN.includes(name);
     document.body.classList.toggle("design", design);
+    document.body.classList.toggle("writing-v1", name === "writing");
     document.documentElement.classList.toggle("white", name === "sounds" || name === "complete");
     $("#back").hidden = design || name === "splash";
     $("#progress").hidden = !(name === "lesson" || name === "write");
@@ -388,17 +389,18 @@ const App = (() => {
   // and the writing level before it.
   function writing() {
     setTitle("Alphabet Writing");
-    let html = `<div class="card hello"><p class="q">Choose a level</p></div>`;
+    let html = `<div class="writing-v1"><div class="w-banner">Choose a level</div>`;
     let more = false;
     LESSONS.forEach((l, k) => {
       if (!Writing.ready(l)) { more = true; return; }
       const soundsDone = isDone(l.id);
       const prevOk = k === 0 || isWDone(LESSONS[k - 1].id);
       html += (soundsDone && prevOk)
-        ? `<button class="big en wv" data-k="${k}"><b>${isWDone(l.id) ? "✅" : "✏️"}</b><span>Writing ${k + 1}: ${l.title}<small>Find the letters, then write them</small></span></button>`
-        : `<button class="big soon" disabled><b>🔒</b><span>Writing ${k + 1}: ${l.title}<small>${soundsDone ? "Finish the writing level before this one" : "Finish the Sounds level first"}</small></span></button>`;
+        ? `<button class="wlevel wv" data-k="${k}"><b>${isWDone(l.id) ? "✅" : "✏️"}</b><span>Writing ${k + 1}: ${l.title}<small>Find the letters, then write them</small></span></button>`
+        : `<button class="wlevel locked" disabled><b>🔒</b><span>Writing ${k + 1}: ${l.title}<small>${soundsDone ? "Finish the writing level before this one" : "Finish the Sounds level first"}</small></span></button>`;
     });
-    if (more) html += `<button class="big soon" disabled><b>✏️</b><span>More letters<small>Coming soon</small></span></button>`;
+    if (more) html += `<button class="wlevel locked" disabled><b>✏️</b><span>More letters<small>Coming soon</small></span></button>`;
+    html += `</div>`;
     $("#view").innerHTML = html;
     document.querySelectorAll(".wv").forEach(b => b.onclick = () => openWriting(LESSONS[b.dataset.k]));
   }
