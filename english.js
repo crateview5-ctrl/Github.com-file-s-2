@@ -42,19 +42,32 @@ const English = (() => {
 
   function nextBtn(label) { return `<button class="btn go" id="next">${label || "Next"}</button>`; }
 
+  // Final soft 3D design colours (pink = A, blue = B, green = C): main colour + bottom edge.
+  const DESIGN_PAL = { "#ff5c8a": ["#FF5D7E", "#D63D5F"], "#2f8fe0": ["#2B8BD8", "#1C6AAB"], "#2fbf71": ["#2FB457", "#1F8F3F"] };
+
+  // Tile bounce + "playing" state on the button, then the sound.
+  function play3d(btn, fn) {
+    const tile = $("#tile");
+    if (tile) { tile.classList.remove("bounce"); void tile.offsetWidth; tile.classList.add("bounce"); }
+    btn.classList.add("playing");
+    setTimeout(() => btn.classList.remove("playing"), 1400);
+    fn();
+  }
+
   function learn({ x }) {
+    const pal = DESIGN_PAL[x.color];
+    const c = pal ? pal[0] : x.color;
+    const e = pal ? pal[1] : `color-mix(in srgb, ${x.color} 72%, #000)`;
     view().innerHTML = `
-    <div class="card">
+    <div class="card l3d">
       <p class="q">This is the letter ${x.U}</p>
-      <div class="tile" style="background:${x.color}"><span>${x.U}</span><span>${x.l}</span></div>
-      <div class="two">
-        <button class="btn" id="n">🔤 Hear the name<small>${x.U} is called “${x.nameSay}”</small></button>
-        <button class="btn alt" id="s">🔊 Hear the sound<small>${x.U} says “${x.soundSay}”</small></button>
-      </div>
-      ${nextBtn()}
+      <div class="tile3d" id="tile" style="--c:${c};--e:${e}"><span>${x.U}</span><span>${x.l}</span></div>
+      <button class="b3d" id="n" style="--c:#2B8BD8;--e:#1C6AAB"><span><span class="abc">abc</span>Hear the name</span><small>${x.U} is called “${x.nameSay}”</small></button>
+      <button class="b3d" id="s" style="--c:#FF5D7E;--e:#D63D5F"><span>Hear the sound</span><small>${x.U} says “${x.soundSay}”</small></button>
+      <button class="b3d" id="next" style="--c:#2FB457;--e:#1F8F3F"><span>Next</span></button>
     </div>`;
-    $("#n").onclick = () => Snd.name(x);
-    $("#s").onclick = () => Snd.sound(x);
+    $("#n").onclick = e => play3d(e.currentTarget, () => Snd.name(x));
+    $("#s").onclick = e => play3d(e.currentTarget, () => Snd.sound(x));
     $("#next").onclick = next;
   }
 
