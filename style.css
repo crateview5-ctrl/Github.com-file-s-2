@@ -283,3 +283,21 @@ body.lesson-v1 #fill::after{content:"";position:absolute;right:-8px;top:50%;tran
   .lesson-v1 .bigstar{animation:lfloat 2.4s ease-in-out infinite}
   @keyframes lfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 }
+
+/* ============================================================
+   WRITING LIST DESIGN — FINAL (soft 3D, same as lesson screens)
+   The Alphabet Writing list ("Choose a level") in the same
+   language as the final lesson screens. Applies ONLY while the
+   writing list is on screen (body.writing-v1). The writing
+   lessons inside (find / trace) are not touched.
+   ============================================================ */
+body.writing-v1 #bar{background:linear-gradient(180deg,#1D4470 0%,#173A5E 55%,#143354 100%)}
+.writing-v1{margin:-16px -16px 0;padding:18px 16px 26px;background:linear-gradient(180deg,#F0F7FF 0%,#EAF3FD 55%,#DFEEFC 100%)}
+.writing-v1 .w-banner{background:linear-gradient(180deg,#FFD94D,#FFC93C 60%,#F5B81E);border-bottom:6px solid #E8A90C;border-radius:22px;padding:18px 16px;margin:2px 0 16px;text-align:center;font-family:"Baloo 2","Nunito",sans-serif;font-size:20px;font-weight:700;color:#173A5E;box-shadow:0 4px 10px rgba(28,46,79,.12)}
+.writing-v1 .wlevel{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:0;border-radius:22px;padding:18px;margin-bottom:12px;font-family:"Baloo 2","Nunito",sans-serif;font-size:20px;font-weight:700;min-height:88px;color:#fff;background:linear-gradient(180deg,#3d9be0,#2B8BD8 60%,#2480c6);border-bottom:6px solid #1C6AAB;box-shadow:0 4px 10px rgba(28,46,79,.14);cursor:pointer;transition:transform .08s ease,border-bottom-width .08s ease}
+.writing-v1 .wlevel:active{transform:translateY(5px);border-bottom-width:1px}
+.writing-v1 .wlevel b{font-size:2.4rem}
+.writing-v1 .wlevel small{display:block;font-family:"Nunito",system-ui,sans-serif;font-weight:700;font-size:14px;margin-top:2px;opacity:.95}
+.writing-v1 .wlevel.locked{background:linear-gradient(180deg,#EDF3FA,#DCE6F2 60%,#D3E0EE);border-bottom-color:#B9CFE6;color:#5B6B84;box-shadow:0 4px 10px rgba(28,46,79,.08);cursor:not-allowed}
+.writing-v1 .wlevel.locked small{color:#8296B3}
+.writing-v1 .wlevel.locked:active{transform:none;border-bottom-width:6px}
