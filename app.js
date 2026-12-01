@@ -513,3 +513,4 @@ const App = (() => {
 
   return { go, open, openWriting, setTitle, setProgress, addStar, finishLesson, isDone, finishWriting, isWDone, getBest, setBest };
 })();
+const openArr = wLessons.map(({ l, k }) => k === 0 || (isDone(l.id) && isWDone(LESSONS[k - 1].id)));
