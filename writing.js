@@ -9,8 +9,28 @@ const Writing = (() => {
   const FIND_STAMPS = ["17_41","18_31","19_36","20_17","20_43","21_19","22_15","22_59","23_36","24_13","24_49","25_15","25_43","26_13","26_43","27_33","28_06","28_47","31_43","32_22","33_02","33_40","34_23","34_49","35_25","35_51","36_48","37_45","38_16","38_55","39_19","39_54","40_29","40_55","41_27","41_55","42_52","43_28","44_03","44_35","45_07","45_37","46_25","46_57","47_50","48_18","48_58","49_58","50_25","51_00","51_33","52_58"];
   const ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
   const word = size => size === "big" ? "capital" : "small";
+
+  // Ms. Diana's find-step clips (audio/diana/writing/), 2026-12-01, in upload-time order:
+  // Capital A, small a, Capital B, small b ... Only 51 files were uploaded (52 are needed), so the
+  // LAST slot is empty (null) and plays Adrian's voice. A trailing "n" = file name without the voice
+  // name, "s" = the one clip made with Stability 60. If one line in the middle was skipped, every
+  // clip after it will be one place off: the first wrong one shows where the missing line is.
+  const DIANA_STAMPS = ["01_29","02_13","02_47","03_16","03_58","04_37","05_18","05_51","06_24","07_10","07_42","08_21","08_49","10_05","10_48","11_20","12_07","12_48","13_18","13_50","14_23","14_54","15_30","16_02","16_35","17_41","18_18","19_00","19_30","19_57","20_30","21_07","22_14","22_39","23_07n","23_23","24_29","24_32n","24_51","26_32","27_19","40_25","40_50","41_22","41_50","42_24","42_49","43_17","43_41","45_13","47_09s",null];
+  const DIANA_V = "_mw_princess_The Graceful Royal Heir_gen_s50_sim75_v4.mp3";
+  const dianaFile = k => {
+    const s = DIANA_STAMPS[k];
+    if (!s) return null;
+    const t = s.slice(0, 5), flag = s.slice(5);
+    const suf = flag === "n" ? "__s50_sim75_v4.mp3" : flag === "s" ? DIANA_V.replace("s50", "s60") : DIANA_V;
+    return "audio/diana/writing/" + encodeURI("ElevenLabs_2026-12-01T21_" + t + suf);
+  };
   const findFile = q => {
     const k = ABC.indexOf(q.x.U) * 2 + (q.size === "small" ? 1 : 0);
+    // Ms. Diana plays her own clip; where she has none, Adrian's clip is used instead.
+    if (typeof Teacher !== "undefined" && Teacher.current() === "diana") {
+      const d = dianaFile(k);
+      if (d) return d;
+    }
     return "audio/adrian/writing/" + encodeURI("ElevenLabs_2026-10-20T19_" + FIND_STAMPS[k] + FIND_SUF);
   };
 
