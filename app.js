@@ -434,7 +434,7 @@ const App = (() => {
     const wLessons = LESSONS.map((l, k) => ({ l, k })).filter(({ l }) => Writing.ready(l));
     const n = wLessons.length;
     const doneArr = wLessons.map(({ l }) => isWDone(l.id));
-    const openArr = wLessons.map(({ l, k }) => isDone(l.id) && (k === 0 || isWDone(LESSONS[k - 1].id)));
+    const openArr = wLessons.map(({ l, k }) => k === 0 || (isDone(l.id) && isWDone(LESSONS[k - 1].id)));
     const doneCount = doneArr.filter(Boolean).length;
     const cur = openArr.findIndex((open, i) => open && !doneArr[i]);
     const next = doneArr.indexOf(false);
@@ -513,4 +513,3 @@ const App = (() => {
 
   return { go, open, openWriting, setTitle, setProgress, addStar, finishLesson, isDone, finishWriting, isWDone, getBest, setBest };
 })();
-const openArr = wLessons.map(({ l, k }) => k === 0 || (isDone(l.id) && isWDone(LESSONS[k - 1].id)));
