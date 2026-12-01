@@ -83,7 +83,7 @@ const Snd = {
   },
   file(f, fallback) { Snd.play(f, fallback); },
   name(x) { const d = tdir(); Snd.play("audio/" + d + "/names/" + d + "_" + x.U + "_name.mp3", x.nameSay); },
-  sound(x) { const d = tdir(); Snd.play("audio/" + d + "/sounds/" + d + "_" + x.U + "_sound.mp3", x.soundSay); },
+  sound(x) { Snd.play("audio/adrian/sounds/adrian_" + x.U + "_sound.mp3", x.soundSay); },
   quiz(x) { const d = tdir(); Snd.play("audio/" + d + "/quiz/" + d + "_" + x.U + "_quiz.mp3", "Which letter makes this sound? " + x.soundSay); },
   word(w, done) {
     const key = String(w).toLowerCase().replace(/[^a-z]/g, "");
@@ -386,16 +386,17 @@ const App = (() => {
 
   // Window 3b: Writing levels, as a path like the English levels screen.
   // A level opens after the matching Sounds level and the writing level before it.
-  // The path is sized for 6 writing levels; if more are added later, extend
-  // WPOS / WTRACK / WSEGS below the same way the levels path grows.
-  const WPOS = [[50, 70], [75, 170], [25, 170], [50, 270], [75, 370], [25, 370]];
-  const WTRACK = "M158 70 H237 A50 50 0 0 1 237 170 H79 A50 50 0 0 0 79 270 H237 A50 50 0 0 1 237 370 H79";
-  const WSEGS = [["s-g", "M158 70 H237 A50 50 0 0 1 237 170"], ["s-b", "M237 170 H79"], ["s-i", "M79 170 A50 50 0 0 0 79 270 H158"], ["s-v", "M158 270 H237 A50 50 0 0 1 237 370"], ["s-p", "M237 370 H79"]];
+  // Same 9-node winding geometry as the Sounds path (POS / TRACK / SEGS):
+  // Writing has 9 levels too (STU, VWX, YZ after PQR) — all letters have
+  // tracing glyphs, so Writing.ready() is true for every lesson.
+  const WPOS = [[50, 70], [75, 170], [25, 170], [50, 270], [75, 370], [25, 370], [50, 470], [75, 570], [25, 570]];
+  const WTRACK = "M158 70 H237 A50 50 0 0 1 237 170 H79 A50 50 0 0 0 79 270 H237 A50 50 0 0 1 237 370 H79 A50 50 0 0 0 79 470 H237 A50 50 0 0 1 237 570 H79";
+  const WSEGS = [["s-g", "M158 70 H237 A50 50 0 0 1 237 170"], ["s-b", "M237 170 H79"], ["s-i", "M79 170 A50 50 0 0 0 79 270 H158"], ["s-v", "M158 270 H237 A50 50 0 0 1 237 370"], ["s-p", "M237 370 H79"], ["s-r", "M79 370 A50 50 0 0 0 79 470 H158"], ["s-o", "M158 470 H237 A50 50 0 0 1 237 570"], ["s-y", "M237 570 H79"]];
 
   function wpathHTML(wLessons, doneArr, cur) {
     const seg = WSEGS.map((s, i) => `<path class="seg ${doneArr[i] ? "on " : ""}${s[0]}" d="${s[1]}"/>`).join("");
     let nodes = "";
-    wLessons.slice(0, 6).forEach(({ l, k }, i) => {
+    wLessons.forEach(({ l, k }, i) => {
       const n = i + 1;
       const state = doneArr[i] ? "done" : (i === cur ? "current" : "locked");
       const letters = l.letters.map(x => x.U).join("");
@@ -422,8 +423,8 @@ const App = (() => {
         </div>
       </div>`;
     });
-    return `<div class="path2-wrap" style="height:480px">
-      <svg class="path2-svg" viewBox="0 0 316 480" preserveAspectRatio="none" aria-hidden="true">
+    return `<div class="path2-wrap">
+      <svg class="path2-svg" viewBox="0 0 316 680" preserveAspectRatio="none" aria-hidden="true">
         <path class="track" d="${WTRACK}"/>${seg}
       </svg>${nodes}
     </div>`;
@@ -453,7 +454,7 @@ const App = (() => {
         <div class="appbody">
           <div class="lv-intro">
             <h3>Your Writing levels</h3>
-            <p>Alphabet Writing has <b>${n} levels</b>. Finish a level and the path turns the next <b>rainbow</b> colour — green, blue, indigo, violet, pink.${tryText}</p>
+            <p>Alphabet Writing has <b>${n} levels</b>. Finish a level and the path turns the next <b>rainbow</b> colour — green, blue, indigo, violet, pink, red, orange, gold.${tryText}</p>
           </div>
           ${wpathHTML(wLessons, doneArr, cur)}
           <div class="success${all ? " show" : ""}" id="w-finish" role="status">
