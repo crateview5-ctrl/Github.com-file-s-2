@@ -112,7 +112,15 @@ const Writing = (() => {
   }
 
   // ---------- Step 1: find (the letter is never written in the question) ----------
-  function again() { const q = items[qi]; Snd.play(findFile(q), "Find the " + word(q.size) + " letter " + q.x.nameSay); }
+  function again() {
+    const q = items[qi], f = findFile(q);
+    Snd.play(f, "Find the " + word(q.size) + " letter " + q.x.nameSay);
+    // TEMPORARY TEST LABEL: shows which clip is playing so a wrong clip can be reported exactly.
+    if (TEST_CLIP_LABEL) {
+      const k = ABC.indexOf(q.x.U) * 2 + (q.size === "small" ? 1 : 0);
+      msg("TEST: asking " + word(q.size) + " " + q.x.U + " · clip " + (k + 1) + " of 52 · " + (f.indexOf("/diana/") >= 0 ? "Diana" : "Adrian"));
+    }
+  }
   function startFind() {
     setStars(0); setProg();
     $("#w-ask").innerHTML = `Listen and tap the right letter 👂<button id="w-again">🔊</button>`;
