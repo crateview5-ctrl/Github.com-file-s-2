@@ -1,3 +1,6 @@
+// TEMPORARY TEST: shows "asking ... clip N of 52 ... voice" under the letters. Set to false to hide it.
+const TEST_CLIP_LABEL = true;
+
 const Writing = (() => {
   const $ = s => document.querySelector(s);
   const shuffle = a => [...a].sort(() => Math.random() - 0.5);
