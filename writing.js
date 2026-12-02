@@ -49,9 +49,17 @@ const Writing = (() => {
 
   // Tracing clips (5), uploaded to audio/adrian/tracing/ on 2026-10-21.
   const TRACE = { big: "14_08_13", small: "14_08_49", found: "14_09_22", oops: "14_10_06", notebook: "14_13_06" };
-  // Flip to true once the 5 Diana trace clips are uploaded to audio/diana/tracing/.
-  const DIANA_TRACE_READY = false;
-  const traceFile = k => (typeof Teacher !== "undefined" && Teacher.current() === "diana" && DIANA_TRACE_READY) ? "audio/diana/tracing/diana_trace_" + k + ".mp3" : "audio/adrian/tracing/" + encodeURI("ElevenLabs_2026-10-21T" + TRACE[k] + FIND_SUF);
+  // Diana trace clips made so far (full file names, 2026-12-02, checked 2026-12-02).
+  // A missing entry plays Adrian's clip. Add the file name here when a new Diana
+  // trace clip is made.
+  const DIANA_TRACE = {
+    found: "ElevenLabs_2026-12-02T16_11_08_mw_princess_The Graceful Royal Heir_gen_s50_sim75_v4.mp3",
+    big: "ElevenLabs_2026-12-02T16_14_40_mw_princess_The Graceful Royal Heir_gen_s50_sim75_v4.mp3"
+  };
+  const traceFile = k => {
+    if (typeof Teacher !== "undefined" && Teacher.current() === "diana" && DIANA_TRACE[k]) return "audio/diana/tracing/" + encodeURI(DIANA_TRACE[k]);
+    return "audio/adrian/tracing/" + encodeURI("ElevenLabs_2026-10-21T" + TRACE[k] + FIND_SUF);
+  };
 
   if (!document.getElementById("w-css")) {
     const st = document.createElement("style");
@@ -235,7 +243,7 @@ const Writing = (() => {
     const after = () => setTimeout(() => { tr++; setProg(); if (li < items.length - 1) startTrace(li + 1); else practice(); }, 800);
     const snd = () => Snd.play("audio/adrian/sounds/adrian_" + U + "_sound.mp3", ch.x.soundSay, after);
     setTimeout(() => {
-      if (ch.size === "big") Snd.play(nameFile(U), ch.x.nameSay, () => setTimeout(snd, 400));
+      if (ch.size === "big") Snd.play(nameFile(ch.x.U), ch.x.nameSay, () => setTimeout(snd, 400));
       else snd();
     }, 700);
   }
