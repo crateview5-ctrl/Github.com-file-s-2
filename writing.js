@@ -10,16 +10,21 @@ const Writing = (() => {
   const ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
   const word = size => size === "big" ? "capital" : "small";
 
-  // Ms. Diana's find-step clips (audio/diana/writing/), 2026-12-01, in upload-time order:
-  // Capital A, small a, Capital B, small b ... Only 51 files were uploaded (52 are needed).
-  // The line "small r" (slot 35) was never generated, so that slot is null and plays Adrian's voice.
-  // A trailing "n" = file name without the voice name, "s" = the one clip made with Stability 60.
-  // When a new Diana clip is made, put its time stamp in place of the matching null.
-  const DIANA_STAMPS = ["01_29","02_13","02_47","03_16","03_58","04_37","05_18","05_51","06_24","07_10","07_42","08_21","08_49","10_05","10_48","11_20","12_07","12_48","13_18","13_50","14_23","14_54","15_30","16_02","16_35","17_41","18_18","19_00","19_30","19_57","20_30","21_07","22_14","22_39","23_07n",null,"23_23","24_29","24_32n","24_51","26_32","27_19","40_25","40_50","41_22","41_50","42_24","42_49","43_17","43_41","45_13","47_09s"];
+  // Ms. Diana's find-step clips (audio/diana/writing/). Slots 34 (capital R) and 35
+  // (small r) are the two new clips (2026-12-02, 'arr' spelling, checked 2026-12-02 —
+  // both say "R" clearly), stored here as full file names because they are dated
+  // 2026-12-02 and dianaFile() builds 2026-12-01 names from time stamps. "small t"
+  // was uploaded twice ("24_29" and "24_32n" are the same sound), so only "24_29"
+  // is used. A trailing "n" = file name without the voice name, "s" = Stability 60.
+  // A null slot plays Adrian's voice. When a new Diana clip is made, put its full
+  // file name (if dated after 2026-12-01) or its time stamp in the matching slot.
+  const DIANA_STAMPS = ["01_29","02_13","02_47","03_16","03_58","04_37","05_18","05_51","06_24","07_10","07_42","08_21","08_49","10_05","10_48","11_20","12_07","12_48","13_18","13_50","14_23","14_54","15_30","16_02","16_35","17_41","18_18","19_00","19_30","19_57","20_30","21_07","22_14","22_39","ElevenLabs_2026-12-02T15_01_26_mw_princess_The Graceful Royal Heir_gen_s50_sim75_v4.mp3","ElevenLabs_2026-12-02T15_01_50_mw_princess_The Graceful Royal Heir_gen_s50_sim75_v4.mp3","23_23","23_07n","24_51","24_29","26_32","27_19","40_25","40_50","41_22","41_50","42_24","42_49","43_17","43_41","45_13","47_09s"];
   const DIANA_V = "_mw_princess_The Graceful Royal Heir_gen_s50_sim75_v4.mp3";
   const dianaFile = k => {
     const s = DIANA_STAMPS[k];
     if (!s) return null;
+    // A full file name (new clips, 2026-12-02) is used as-is.
+    if (s.indexOf("ElevenLabs_") === 0) return "audio/diana/writing/" + encodeURI(s);
     const t = s.slice(0, 5), flag = s.slice(5);
     const suf = flag === "n" ? "__s50_sim75_v4.mp3" : flag === "s" ? DIANA_V.replace("s50", "s60") : DIANA_V;
     return "audio/diana/writing/" + encodeURI("ElevenLabs_2026-12-01T21_" + t + suf);
@@ -34,9 +39,19 @@ const Writing = (() => {
     return "audio/adrian/writing/" + encodeURI("ElevenLabs_2026-10-20T19_" + FIND_STAMPS[k] + FIND_SUF);
   };
 
+  // Names follow the teacher switch (Teacher.audioDir()), as in app.js — so names
+  // stay Adrian until the 26 renamed Diana name files are uploaded and the
+  // teacher.js VOICE_READY diana switch flips.
+  const nameFile = U => {
+    const t = (typeof Teacher !== "undefined" ? Teacher.audioDir() : "adrian");
+    return "audio/" + t + "/names/" + t + "_" + U + "_name.mp3";
+  };
+
   // Tracing clips (5), uploaded to audio/adrian/tracing/ on 2026-10-21.
   const TRACE = { big: "14_08_13", small: "14_08_49", found: "14_09_22", oops: "14_10_06", notebook: "14_13_06" };
-  const traceFile = k => "audio/adrian/tracing/" + encodeURI("ElevenLabs_2026-10-21T" + TRACE[k] + FIND_SUF);
+  // Flip to true once the 5 Diana trace clips are uploaded to audio/diana/tracing/.
+  const DIANA_TRACE_READY = false;
+  const traceFile = k => (typeof Teacher !== "undefined" && Teacher.current() === "diana" && DIANA_TRACE_READY) ? "audio/diana/tracing/diana_trace_" + k + ".mp3" : "audio/adrian/tracing/" + encodeURI("ElevenLabs_2026-10-21T" + TRACE[k] + FIND_SUF);
 
   if (!document.getElementById("w-css")) {
     const st = document.createElement("style");
@@ -148,7 +163,7 @@ const Writing = (() => {
     msg("Trace the " + word(ch.size) + " letter " + ch.c + ". Start at the glowing dot 👆");
     // "Now let us write the capital/small letter ..." then the letter's own name clip.
     Snd.play(traceFile(ch.size), "Now let us write the " + word(ch.size) + " letter", () =>
-      Snd.play("audio/adrian/names/adrian_" + ch.x.U + "_name.mp3", ch.x.nameSay));
+      Snd.play(nameFile(ch.x.U), ch.x.nameSay));
   }
   function at(s, d) { for (let i = 1; i < s.pts.length; i++) { if (d <= s.len[i] || i == s.pts.length - 1) { const k = Math.max(0, Math.min(1, (d - s.len[i - 1]) / (s.len[i] - s.len[i - 1]))); const a = s.pts[i - 1], b = s.pts[i]; return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; } } }
   function nearest(s, p) { let best = { d: 1e9, t: 0 }; for (let i = 1; i < s.pts.length; i++) { const a = s.pts[i - 1], b = s.pts[i], dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy; let k = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2; k = Math.max(0, Math.min(1, k)); const d = Math.hypot(p[0] - (a[0] + dx * k), p[1] - (a[1] + dy * k)), t = s.len[i - 1] + k * Math.sqrt(l2), dd = (t < prog - 40 || t > prog + 150) ? d + 1000 : d; if (dd < best.d) best = { d: dd, t }; } return best; }
@@ -220,7 +235,7 @@ const Writing = (() => {
     const after = () => setTimeout(() => { tr++; setProg(); if (li < items.length - 1) startTrace(li + 1); else practice(); }, 800);
     const snd = () => Snd.play("audio/adrian/sounds/adrian_" + U + "_sound.mp3", ch.x.soundSay, after);
     setTimeout(() => {
-      if (ch.size === "big") Snd.play("audio/adrian/names/adrian_" + U + "_name.mp3", ch.x.nameSay, () => setTimeout(snd, 400));
+      if (ch.size === "big") Snd.play(nameFile(U), ch.x.nameSay, () => setTimeout(snd, 400));
       else snd();
     }, 700);
   }
