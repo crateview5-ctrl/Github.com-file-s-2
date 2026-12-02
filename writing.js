@@ -50,14 +50,15 @@ const Writing = (() => {
   // Tracing clips (5), uploaded to audio/adrian/tracing/ on 2026-10-21.
   const TRACE = { big: "14_08_13", small: "14_08_49", found: "14_09_22", oops: "14_10_06", notebook: "14_13_06" };
   // Diana trace clips made so far (full file names, 2026-12-02, checked 2026-12-02).
-  // A missing entry plays Adrian's clip. Add the file name here when a new Diana
-  // trace clip is made.
+  // They are in audio/diana/writing/ (the tracing/ upload kept hanging, so they
+  // went to the writing/ folder instead). A missing entry plays Adrian's clip.
+  // Add the file name here when a new Diana trace clip is made.
   const DIANA_TRACE = {
     found: "ElevenLabs_2026-12-02T16_11_08_mw_princess_The Graceful Royal Heir_gen_s50_sim75_v4.mp3",
     big: "ElevenLabs_2026-12-02T16_14_40_mw_princess_The Graceful Royal Heir_gen_s50_sim75_v4.mp3"
   };
   const traceFile = k => {
-    if (typeof Teacher !== "undefined" && Teacher.current() === "diana" && DIANA_TRACE[k]) return "audio/diana/tracing/" + encodeURI(DIANA_TRACE[k]);
+    if (typeof Teacher !== "undefined" && Teacher.current() === "diana" && DIANA_TRACE[k]) return "audio/diana/writing/" + encodeURI(DIANA_TRACE[k]);
     return "audio/adrian/tracing/" + encodeURI("ElevenLabs_2026-10-21T" + TRACE[k] + FIND_SUF);
   };
 
