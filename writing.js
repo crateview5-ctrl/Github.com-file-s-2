@@ -259,3 +259,20 @@ const Writing = (() => {
 
   return { start, ready };
 })();
+
+// TEMPORARY TEST: opens every Sounds and Writing level so each Diana clip can be checked.
+// To lock the levels again, change true to false (or delete this block).
+const TEST_UNLOCK_ALL_LEVELS = true;
+if (TEST_UNLOCK_ALL_LEVELS) {
+  const unlockAll = () => {
+    document.querySelectorAll("#phone-writing .lvl-node:disabled").forEach(b => {
+      b.disabled = false;
+      b.onclick = () => App.openWriting(LESSONS[b.dataset.lvl]);
+    });
+    document.querySelectorAll("#phone-levels .lvl-node:disabled").forEach(b => {
+      b.disabled = false;
+      b.onclick = () => App.open(LESSONS[b.dataset.lvl]);
+    });
+  };
+  new MutationObserver(unlockAll).observe(document.documentElement, { childList: true, subtree: true });
+}
