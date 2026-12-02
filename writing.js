@@ -11,11 +11,11 @@ const Writing = (() => {
   const word = size => size === "big" ? "capital" : "small";
 
   // Ms. Diana's find-step clips (audio/diana/writing/), 2026-12-01, in upload-time order:
-  // Capital A, small a, Capital B, small b ... Only 51 files were uploaded (52 are needed), so the
-  // LAST slot is empty (null) and plays Adrian's voice. A trailing "n" = file name without the voice
-  // name, "s" = the one clip made with Stability 60. If one line in the middle was skipped, every
-  // clip after it will be one place off: the first wrong one shows where the missing line is.
-  const DIANA_STAMPS = ["01_29","02_13","02_47","03_16","03_58","04_37","05_18","05_51","06_24","07_10","07_42","08_21","08_49","10_05","10_48","11_20","12_07","12_48","13_18","13_50","14_23","14_54","15_30","16_02","16_35","17_41","18_18","19_00","19_30","19_57","20_30","21_07","22_14","22_39","23_07n","23_23","24_29","24_32n","24_51","26_32","27_19","40_25","40_50","41_22","41_50","42_24","42_49","43_17","43_41","45_13","47_09s",null];
+  // Capital A, small a, Capital B, small b ... Only 51 files were uploaded (52 are needed).
+  // The line "small r" (slot 35) was never generated, so that slot is null and plays Adrian's voice.
+  // A trailing "n" = file name without the voice name, "s" = the one clip made with Stability 60.
+  // When a new Diana clip is made, put its time stamp in place of the matching null.
+  const DIANA_STAMPS = ["01_29","02_13","02_47","03_16","03_58","04_37","05_18","05_51","06_24","07_10","07_42","08_21","08_49","10_05","10_48","11_20","12_07","12_48","13_18","13_50","14_23","14_54","15_30","16_02","16_35","17_41","18_18","19_00","19_30","19_57","20_30","21_07","22_14","22_39","23_07n",null,"23_23","24_29","24_32n","24_51","26_32","27_19","40_25","40_50","41_22","41_50","42_24","42_49","43_17","43_41","45_13","47_09s"];
   const DIANA_V = "_mw_princess_The Graceful Royal Heir_gen_s50_sim75_v4.mp3";
   const dianaFile = k => {
     const s = DIANA_STAMPS[k];
