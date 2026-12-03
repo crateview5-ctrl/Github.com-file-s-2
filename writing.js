@@ -243,10 +243,10 @@ const Writing = (() => {
     const ch = items[li], U = ch.x.U;
     const after = () => setTimeout(() => { tr++; setProg(); if (li < items.length - 1) startTrace(li + 1); else practice(); }, 800);
     const snd = () => Snd.play("audio/adrian/sounds/adrian_" + U + "_sound.mp3", ch.x.soundSay, after);
-    setTimeout(() => {
-      if (ch.size === "big") Snd.play(nameFile(ch.x.U), ch.x.nameSay, () => setTimeout(snd, 400));
-      else snd();
-    }, 700);
+    // End: only the letter sound ("A says ah"). The name clip ("A, this is the
+    // letter A") already played once at the start of this letter (startTrace),
+    // so it is not repeated here — for big and small letters alike.
+    setTimeout(snd, 700);
   }
 
   // ---------- Step 3: practice in the real notebook ----------
