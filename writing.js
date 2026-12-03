@@ -55,7 +55,10 @@ const Writing = (() => {
   // Add the file name here when a new Diana trace clip is made.
   const DIANA_TRACE = {
     found: "ElevenLabs_2026-12-02T16_11_08_mw_princess_The Graceful Royal Heir_gen_s50_sim75_v4.mp3",
-    big: "ElevenLabs_2026-12-02T16_14_40_mw_princess_The Graceful Royal Heir_gen_s50_sim75_v4.mp3"
+    big: "ElevenLabs_2026-12-02T16_14_40_mw_princess_The Graceful Royal Heir_gen_s50_sim75_v4.mp3",
+    small: "ElevenLabs_2026-12-03T20_30_04_mw_princess_The Graceful Royal Heir_gen_s50_sim75_v4.mp3",
+    oops: "ElevenLabs_2026-12-03T20_29_02_mw_princess_The Graceful Royal Heir_gen_s50_sim75_v4.mp3",
+    notebook: "ElevenLabs_2026-12-03T20_30_45_mw_princess_The Graceful Royal Heir_gen_s50_sim75_v4.mp3"
   };
   const traceFile = k => {
     if (typeof Teacher !== "undefined" && Teacher.current() === "diana" && DIANA_TRACE[k]) return "audio/diana/writing/" + encodeURI(DIANA_TRACE[k]);
@@ -286,7 +289,7 @@ const Writing = (() => {
 
 // TEMPORARY TEST: opens every Sounds and Writing level so each Diana clip can be checked.
 // To lock the levels again, change true to false (or delete this block).
-const TEST_UNLOCK_ALL_LEVELS = true;
+const TEST_UNLOCK_ALL_LEVELS = false;
 if (TEST_UNLOCK_ALL_LEVELS) {
   const unlockAll = () => {
     document.querySelectorAll("#phone-writing .lvl-node:disabled").forEach(b => {
