@@ -7,11 +7,11 @@
   const A17 = n => "ElevenLabs_2026-11-17T" + n + "__s50_sim75_v4.mp3";
   const A25 = n => "ElevenLabs_2026-11-25T" + n + "_mw_princess_The Graceful Royal Heir_gen_s50_sim75_v4.mp3";
   const DIANA_NAMES = {
-    A: A17("14_25_12"), B: A17("14_41_12"), C: A17("14_42_15"), D: A17("14_43_18"), E: A17("14_43_57"), F: A17("14_44_48"),
-    G: A25("19_25_55"), H: A25("19_26_37"), I: A25("19_27_14"), J: A25("19_27_59"), K: A25("19_28_36"), L: A25("19_29_17"),
-    M: A25("19_29_51"), N: A25("19_30_24"), O: A25("19_31_03"), P: A25("19_31_54"), Q: A25("19_32_43"), R: A25("19_33_22"),
-    S: A25("19_34_15"), T: A25("19_41_20"), U: A25("19_42_00"), V: A25("19_42_38"), W: A25("19_43_27"), X: A25("19_44_00"),
-    Y: A25("19_44_40"), Z: A25("19_46_14")
+    A: "diana_A_name.mp3", B: "diana_B_name.mp3", C: "diana_C_name.mp3", D: "diana_D_name.mp3", E: "diana_E_name.mp3", F: "diana_F_name.mp3",
+    G: "diana_G_name.mp3", H: "diana_H_name.mp3", I: "diana_I_name.mp3", J: "diana_J_name.mp3", K: "diana_K_name.mp3", L: "diana_L_name.mp3",
+    M: "diana_M_name.mp3", N: "diana_N_name.mp3", O: "diana_O_name.mp3", P: "diana_P_name.mp3", Q: "diana_Q_name.mp3", R: "diana_R_name.mp3",
+    S: "diana_S_name.mp3", T: "diana_T_name.mp3", U: "diana_U_name.mp3", V: "diana_V_name.mp3", W: "diana_W_name.mp3", X: "diana_X_name.mp3",
+    Y: "diana_Y_name.mp3", Z: "diana_Z_name.mp3"
   };
   if (typeof Snd === "undefined") return;
   const adrianName = Snd.name;
