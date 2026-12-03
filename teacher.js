@@ -12,7 +12,7 @@ const Teacher = (() => {
   // Voice folders that exist on GitHub (audio/adrian/ ...). Diana's clips are not uploaded yet,
   // so lessons keep playing Adrian's clips even when Diana is chosen.
   // When audio/diana/ is ready (same file names with diana_ instead of adrian_), change diana to true.
-  const VOICE_READY = { adrian: true, diana: false };
+  const VOICE_READY = { adrian: true, diana: true };
 
   const get = () => { const t = store.get("teacher", null); return t === "adrian" || t === "diana" ? t : null; };
   const current = () => get() || "adrian";
