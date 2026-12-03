@@ -1,5 +1,5 @@
-const CACHE = "brightsteps-v40";
-const FILES = ["./", "index.html", "style.css", "lesson3d.css", "app.js", "english.js", "lessons.js", "glyphs.js", "writing.js", "teacher.js", "bunny.js", "splash.js", "diana-names.js", "diana-sounds.js", "496817cf-30fd-444e-abcf-4ee3b16aa03f.mp4", "manifest.json", "icon-192.png", "icon-512.png", "recorder.html"];
+const CACHE = "brightsteps-v41";
+const FILES = ["./", "index.html", "style.css", "lesson3d.css", "app.js", "english.js", "lessons.js", "glyphs.js", "writing.js", "teacher.js", "bunny.js", "splash.js", "diana-names.js", "diana-sounds.js", "496817cf-30fd-444e-abcf-4ee3b16aa03f.mp4", "manifest.json", "icon-192.png", "icon-512.png", "recorder.html", "assets/mr-adrian.jpg", "assets/AI_teacher_character_design_2K_20261011031541.jpg"];
 // v31: install must never fail as a whole. caches.addAll() rejects if ANY single file
 // 404s, which leaves the old service worker in place and the app looking exactly the
 // same — so each file is cached on its own and a missing one is skipped instead.
@@ -7,6 +7,9 @@ const FILES = ["./", "index.html", "style.css", "lesson3d.css", "app.js", "engli
 // so a new paste shows up on the next app open without resetting the app. The old
 // v38 cache is deleted when this version activates. Audio stays cache-first: new
 // clips have new names, and offline playback keeps working.
+// v41: teacher photos pre-cached at install so the circles show instantly and
+// offline. (Photos were never in FILES, so they were re-fetched with
+// cache: "reload" every time and stayed blank on a slow/failed fetch.)
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f => c.add(f).catch(() => null))))); self.skipWaiting(); });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))));
